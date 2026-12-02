@@ -18,6 +18,7 @@ from aocd.utils import AOC_TZ
 
 from aoctools.examples import check_examples, examples_for, report
 from aoctools.loader import load_solution
+from aoctools.parser_update import stamp_path, update_parser
 from aoctools.paths import REPO_ROOT, solution_path
 from aoctools.scaffold import create_day
 
@@ -81,6 +82,7 @@ def create(year: int, day: int) -> int:
 
 
 def test(year: int, day: int) -> int:
+    update_parser(now().date(), stamp_path(REPO_ROOT))
     try:
         module = load_solution(year, day, REPO_ROOT)
     except Exception:

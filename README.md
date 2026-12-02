@@ -32,6 +32,10 @@ from aocd.examples import Example
 EXAMPLES = [Example(input_data="""...""", answer_a="3", answer_b="6")]
 ```
 
+The parser behind this gets new releases every few days in December, so the
+first `--test` of each December day upgrades it. If that changes `uv.lock`,
+commit it with the day's solution.
+
 Some puzzles use a smaller setting for the example (10 steps instead of 1000,
 say). aocd passes that as `aocd.extra`; read it inside the part function,
 for example `aocd.extra.get("steps", 1000)`.

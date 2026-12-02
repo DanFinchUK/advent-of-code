@@ -24,6 +24,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "run_for", fake_run_for)
     monkeypatch.setattr(cli, "Puzzle", fake_puzzle)
     monkeypatch.setattr(cli, "load_users", lambda: {"default": "token"})
+    monkeypatch.setattr(cli, "update_parser", lambda today, stamp: None)
     monkeypatch.setattr(cli, "now", lambda: datetime(2026, 12, 2, 9, tzinfo=AOC_TZ))
     calls.root = tmp_path
     return calls
@@ -152,3 +153,25 @@ def test_older_events_still_have_25_days(env):
     cli.main(["25", "-y", "2023"])
 
     assert env.run_for[0]["days"] == [25]
+
+
+def test_test_flag_checks_parser_before_examples(env, monkeypatch):
+    order = []
+    monkeypatch.setattr(cli, "update_parser", lambda today, stamp: order.append("update"))
+    original = cli.Puzzle
+    monkeypatch.setattr(cli, "Puzzle", lambda y, d: order.append("examples") or original(y, d))
+    write_day(env.root, "def part_a(d): return 3\ndef part_b(d): return 6\n")
+
+    cli.main(["--test"])
+
+    assert order == ["update", "examples"]
+
+
+def test_real_run_does_not_check_parser(env, monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "update_parser", lambda today, stamp: calls.append(1))
+    write_day(env.root, "def part_a(d): return 3\ndef part_b(d): return 6\n")
+
+    cli.main([])
+
+    assert calls == []
