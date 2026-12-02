@@ -73,12 +73,26 @@ def describe(result: ExampleResult) -> str:
         case "error":
             return f"error: {result.error}"
         case _:
-            reason = "no example answer" if result.expected is None else "not solved yet"
-            return f"skip ({reason})"
+            return "skip (returned None)"
+
+
+def report_part(name: str, results: list[ExampleResult]) -> None:
+    # Only examples with an answer for this part test it.
+    relevant = [result for result in results if result.expected is not None]
+    numbers = ", ".join(str(result.index + 1) for result in relevant)
+    if not relevant:
+        print(f"part {name}: no examples yet")
+    elif all(result.status == "skip" for result in relevant):
+        label = "example" if len(relevant) == 1 else "examples"
+        print(f"part {name}: not solved yet ({label} {numbers})")
+    else:
+        print(f"part {name}")
+        for result in relevant:
+            print(f"  example {result.index + 1}: {describe(result)}")
 
 
 def report(results: list[ExampleResult]) -> int:
-    """Print one line per result; return how many failed or errored."""
-    for result in results:
-        print(f"example {result.index + 1} part {result.part}: {describe(result)}")
+    """Print results grouped by part; return how many failed or errored."""
+    for name in "ab":
+        report_part(name, [result for result in results if result.part == name])
     return sum(result.status in ("fail", "error") for result in results)

@@ -75,7 +75,7 @@ def test_test_flag_checks_examples(env, capsys):
     assert cli.main(["--test"]) == 0
 
     assert env.run_for == []
-    assert "example 1 part b: pass (6)" in capsys.readouterr().out
+    assert "part b\n  example 1: pass (6)\n" in capsys.readouterr().out
 
 
 def test_failing_example_exits_non_zero(env):

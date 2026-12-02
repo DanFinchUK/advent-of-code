@@ -61,9 +61,46 @@ def test_report_counts_failures_and_errors(capsys):
 
     assert report(results) == 2
     out = capsys.readouterr().out
-    assert "example 1 part a: pass (3)" in out
-    assert "example 1 part b: fail: expected 6, got 7" in out
+    assert "part a\n  example 1: pass (3)\n" in out
+    assert "part b\n  example 1: fail: expected 6, got 7\n" in out
     assert "boom" in out
+
+
+def test_report_leaves_out_examples_without_an_answer_for_that_part(capsys):
+    results = [
+        ExampleResult(0, "a", "16", 16, None),
+        ExampleResult(0, "b", None, None, None),
+        ExampleResult(1, "a", None, None, None),
+        ExampleResult(1, "b", "32", 32, None),
+    ]
+
+    report(results)
+    out = capsys.readouterr().out
+    assert "example 2" not in out.split("part b")[0]
+    assert "example 1" not in out.split("part b")[1]
+    assert "no example answer" not in out
+
+
+def test_report_summarises_an_unsolved_part_on_one_line(capsys):
+    results = [
+        ExampleResult(0, "a", "16", 16, None),
+        ExampleResult(0, "b", None, None, None),
+        ExampleResult(4, "a", None, None, None),
+        ExampleResult(4, "b", "32", None, None),
+        ExampleResult(5, "a", None, None, None),
+        ExampleResult(5, "b", "33", None, None),
+    ]
+
+    report(results)
+    out = capsys.readouterr().out
+    assert "part b: not solved yet (examples 5, 6)\n" in out
+    assert "32" not in out and "33" not in out
+
+
+def test_report_says_when_a_part_has_no_examples(capsys):
+    report([ExampleResult(0, "a", "16", 16, None), ExampleResult(0, "b", None, None, None)])
+
+    assert "part b: no examples yet\n" in capsys.readouterr().out
 
 
 def test_part_is_not_run_on_example_without_its_answer():
