@@ -2,6 +2,7 @@
 
 import json
 import os
+import traceback
 from dataclasses import dataclass
 from types import ModuleType
 from typing import Literal
@@ -43,8 +44,8 @@ def run_part(part, example: Example) -> tuple[object, str | None]:
         os.environ["AOCD_EXTRA"] = json.dumps(example.extra)
     try:
         return part(example.input_data), None
-    except Exception as err:
-        return None, repr(err)
+    except Exception:
+        return None, traceback.format_exc(limit=-3).rstrip()
     finally:
         os.environ.pop("AOCD_EXTRA", None)
 
@@ -53,7 +54,12 @@ def check_examples(module: ModuleType, examples: list[Example]) -> list[ExampleR
     results = []
     for index, example in enumerate(examples):
         for name, part, expected in zip("ab", parts(module), example.answers):
-            actual, error = run_part(part, example)
+            # Part 2 often has its own example that part 1 can't parse, so
+            # only run a part on examples that have an answer for it.
+            if expected is None:
+                actual, error = None, None
+            else:
+                actual, error = run_part(part, example)
             results.append(ExampleResult(index, name, expected, actual, error))
     return results
 

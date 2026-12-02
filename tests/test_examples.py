@@ -64,3 +64,22 @@ def test_report_counts_failures_and_errors(capsys):
     assert "example 1 part a: pass (3)" in out
     assert "example 1 part b: fail: expected 6, got 7" in out
     assert "boom" in out
+
+
+def test_part_is_not_run_on_example_without_its_answer():
+    def part_a(data):
+        raise AssertionError("part a ran on the part b example")
+
+    results = check_examples(solution(part_a, lambda data: 2), [Example("x", None, "2")])
+
+    assert statuses(results) == [("a", "skip"), ("b", "pass")]
+
+
+def test_error_shows_where_in_the_day_file():
+    def broken(data):
+        return [][0]
+
+    [result, _] = check_examples(solution(broken), [Example("abc", "3")])
+
+    assert "IndexError" in result.error
+    assert "in broken" in result.error

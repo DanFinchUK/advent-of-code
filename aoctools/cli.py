@@ -24,6 +24,11 @@ from aoctools.scaffold import create_day
 PLUGIN = "repo"
 
 
+def days_in_event(year: int) -> int:
+    """Events ran 25 days until 2025 cut them to 12."""
+    return 12 if year >= 2025 else 25
+
+
 def now() -> datetime:
     return datetime.now(AOC_TZ)
 
@@ -50,12 +55,18 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
     if args.year is None:
         args.year = today.year if in_december else today.year - 1
+    last_day = days_in_event(args.year)
     if args.day is None:
         if not in_december:
             parser.error("it's not December, so say which day: uv run day 5")
+        if today.day > last_day:
+            parser.error(
+                f"the {args.year} event is over after day {last_day}, "
+                "so say which day: uv run day 5"
+            )
         args.day = today.day
-    if not 1 <= args.day <= 25:
-        parser.error(f"day must be between 1 and 25, not {args.day}")
+    if not 1 <= args.day <= last_day:
+        parser.error(f"{args.year} has days 1 to {last_day}, not {args.day}")
     unlocks = datetime(args.year, 12, args.day, tzinfo=AOC_TZ)
     if unlocks > today:
         parser.error(f"{args.year} day {args.day} isn't out yet")

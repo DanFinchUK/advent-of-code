@@ -127,3 +127,28 @@ def test_future_puzzle_is_refused(env):
         cli.main(["9"])
     assert exit_info.value.code == 2
     assert not (env.root / "2026" / "day09.py").exists()
+
+
+def test_day_past_end_of_twelve_day_event_is_refused(env, monkeypatch):
+    monkeypatch.setattr(cli, "now", lambda: datetime(2026, 12, 20, tzinfo=AOC_TZ))
+
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["13"])
+    assert exit_info.value.code == 2
+    assert not (env.root / "2026" / "day13.py").exists()
+
+
+def test_default_day_after_event_ends_asks_for_a_day(env, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "now", lambda: datetime(2026, 12, 20, tzinfo=AOC_TZ))
+
+    with pytest.raises(SystemExit):
+        cli.main([])
+    assert "over" in capsys.readouterr().err
+
+
+def test_older_events_still_have_25_days(env):
+    write_day(env.root, "def part_a(d): return 1\ndef part_b(d): return 2\n", 2023, 25)
+
+    cli.main(["25", "-y", "2023"])
+
+    assert env.run_for[0]["days"] == [25]
