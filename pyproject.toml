@@ -21,7 +21,10 @@ day = "aoctools.cli:main"
 repo = "aoctools.plugin:solve"
 
 [dependency-groups]
-dev = ["pytest>=8.3"]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=8.3",
+]
 
 [build-system]
 requires = ["setuptools>=75"]
