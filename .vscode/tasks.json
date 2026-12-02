@@ -1,5 +1,8 @@
 {
     "version": "2.0.0",
+    "options": {
+        "env": { "PATH": "${userHome}/.local/bin:${userHome}/.cargo/bin:${env:PATH}" }
+    },
     "tasks": [
         {
             "label": "day --test",
