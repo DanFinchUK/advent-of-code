@@ -9,6 +9,9 @@ Install [uv](https://docs.astral.sh/uv/), then put your session cookie in
 `~/.config/aocd/token` (aocd's docs explain how to find it). That's all;
 `uv run` builds the environment on first use.
 
+To have Black format staged Python files on every commit, run
+`uv run pre-commit install` once per clone.
+
 ## Daily use
 
 ```
