@@ -1,11 +1,33 @@
 [project]
 name = "aoc"
 version = "0.1.0"
-description = "Add your description here"
+description = "Advent of Code solutions and the `day` runner"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "advent-of-code-data>=2.1.0",
+    "aocd-example-parser>=2023.12.24",
     "black>=25.12.0",
+    "frozendict>=2.4.6",
+    "rich>=14.2.0",
     "tqdm>=4.67.1",
 ]
+
+[project.scripts]
+day = "aoctools.cli:main"
+
+[project.entry-points."adventofcode.user"]
+repo = "aoctools.plugin:solve"
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["aoctools", "utils"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"

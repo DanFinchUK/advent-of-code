@@ -58,3 +58,6 @@ target/
 
 .idea/
 .vscode/settings.json
+
+# Superpowers plan workspaces
+.superpowers/
