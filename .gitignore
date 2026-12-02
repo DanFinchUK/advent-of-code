@@ -61,3 +61,7 @@ target/
 
 # Superpowers plan workspaces
 .superpowers/
+
+# Puzzle inputs are personal: aocd caches them in ~/.config/aocd instead
+input.txt
+**/data/*.txt

@@ -1,3 +1,51 @@
 # advent-of-code
 
-https://adventofcode.com/
+My solutions to https://adventofcode.com/, plus a small `day` command that
+handles the daily setup.
+
+## Setup
+
+Install [uv](https://docs.astral.sh/uv/), then put your session cookie in
+`~/.config/aocd/token` (aocd's docs explain how to find it). That's all;
+`uv run` builds the environment on first use.
+
+## Daily use
+
+```
+uv run day              # first run: creates YYYY/dayNN.py for today
+                        # after that: runs it on your input and submits
+uv run day --test       # runs it against the puzzle's examples instead
+uv run day --no-submit  # runs on your input without submitting
+uv run day 5 -y 2025    # any other day or year
+```
+
+A day file defines `part_a(data)` and `part_b(data)`. Return `None` from a
+part you haven't solved yet and it's skipped, both in tests and when
+submitting. aocd won't resubmit an answer it already knows is wrong.
+
+aocd scrapes the examples and their answers from the puzzle page. When it
+picks the wrong block, put the right one in the day file:
+
+```python
+from aocd.examples import Example
+
+EXAMPLES = [Example(input_data="""...""", answer_a="3", answer_b="6")]
+```
+
+Some puzzles use a smaller setting for the example (10 steps instead of 1000,
+say). aocd passes that as `aocd.extra`; read it inside the part function,
+for example `aocd.extra.get("steps", 1000)`.
+
+Shared helpers live in `utils/` and import from anywhere:
+`from utils.grid import Position`.
+
+## Layout
+
+Every year uses `YYYY/dayNN.py`. Years before 2025 use the older styles
+(a `Day` class with `run_step_1`/`run_step_2`, or plain scripts), and the
+ones with a `Day` class still run through `uv run day`. Their tests sit next
+to them as `test_dayNN.py`; run everything with `uv run pytest`.
+
+The tooling is in `aoctools/` with its tests in `tests/`.
+
+Puzzle inputs aren't committed. aocd caches them under `~/.config/aocd`.
