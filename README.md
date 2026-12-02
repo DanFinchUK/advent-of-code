@@ -19,6 +19,12 @@ uv run day --no-submit  # runs on your input without submitting
 uv run day 5 -y 2025    # any other day or year
 ```
 
+In VS Code, Ctrl+Shift+B runs `day --test`. The other two runs are under
+"Tasks: Run Task", and the Run and Debug panel has `--test` and
+`--no-submit` configs that stop at breakpoints in the day file. aocd kills a
+real-input run after 60 seconds, so a long pause there ends the run; debug
+with `--test` when you can.
+
 A day file defines `part_a(data)` and `part_b(data)`. Return `None` from a
 part you haven't solved yet and it's skipped, both in tests and when
 submitting. aocd won't resubmit an answer it already knows is wrong.

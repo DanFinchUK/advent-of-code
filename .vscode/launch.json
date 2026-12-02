@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug day --test",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "aoctools.cli",
+            "args": ["--test"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug day --no-submit",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "aoctools.cli",
+            "args": ["--no-submit"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "subProcess": true
+        }
+    ]
+}

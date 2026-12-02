@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "day --test",
+            "type": "shell",
+            "command": "uv run day --test",
+            "group": { "kind": "build", "isDefault": true },
+            "presentation": { "clear": true, "focus": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "day --no-submit",
+            "type": "shell",
+            "command": "uv run day --no-submit",
+            "presentation": { "clear": true, "focus": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "day (run and submit)",
+            "type": "shell",
+            "command": "uv run day",
+            "presentation": { "clear": true, "focus": true },
+            "problemMatcher": []
+        }
+    ]
+}
