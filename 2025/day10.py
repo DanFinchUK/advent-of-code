@@ -2,18 +2,6 @@ import functools
 import itertools
 from operator import xor
 
-from aocd import data, submit
-
-test_data = """
-[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
-[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}
-[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}
-""".strip()
-
-TESTING = False
-if TESTING:
-    data = test_data
-
 
 def convert_buttons(button_strs: list[str]) -> list[int]:
     # Turn '(1,3)' into 5
@@ -33,7 +21,7 @@ def calculate_button_presses_for_machine(requirements, buttons) -> int:
     return 0
 
 
-def part_1() -> int:
+def part_a(data: str) -> int:
     machines = []
     for line in data.splitlines():
         requirements, *button_strs, joltages = line.split(" ")
@@ -46,22 +34,14 @@ def part_1() -> int:
         assert len(buttons) == len(button_strs)
         joltages = [list(map(int, j)) for j in joltages[1:-1].split(",")]
 
-        machine = (requirements, buttons, joltages)
-        print(f"{machine=}")
-        machines.append(machine)
+        machines.append((requirements, buttons, joltages))
 
     return sum(
-        [
-            calculate_button_presses_for_machine(requirements, buttons)
-            for requirements, buttons, _ in machines
-        ]
+        calculate_button_presses_for_machine(requirements, buttons)
+        for requirements, buttons, _ in machines
     )
 
 
-if __name__ == "__main__":
-    p1_result = part_1()
-    print(f"{p1_result=}")
-    if not TESTING:
-        submit(p1_result, part="a")
-
-    # submit(p2_result, part='b')
+def part_b(data: str) -> None:
+    # Not solved yet.
+    return None

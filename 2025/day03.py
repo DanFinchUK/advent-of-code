@@ -1,22 +1,4 @@
-# /// script
-# requires-python = ">=3.13"
-# dependencies = [
-#     "advent-of-code-data",
-#     "tqdm",
-# ]
-# ///
-
 from collections import deque
-import itertools
-from aocd import data, submit
-from tqdm import tqdm
-
-# data = """
-# 987654321111111
-# 811111111111119
-# 234234234234278
-# 818181911112111
-# """.strip()
 
 type QueueValue = list[tuple[int, int]]
 
@@ -56,14 +38,13 @@ def determine_next_value(
     return candidates
 
 
-def calculate(target_length: int) -> int:
+def calculate(data: str, target_length: int) -> int:
     answers = []
 
     for line in data.splitlines():
         # To make life easier, convert all of the values into indexed ints now
         bank: QueueValue = list((i, int(v)) for i, v in enumerate(line))
         bank_length = len(bank)
-        print(f"Working on {line} with {target_length=}")
 
         # Get the largest first number possible for a `target_length` digit number
         # There's no point in looking at any others
@@ -94,21 +75,14 @@ def calculate(target_length: int) -> int:
             for option in next_options:
                 options.appendleft([*current, option])
 
-        print(f"Answer {max(candidates)} from {len(candidates)} candidates")
         answers.append(max(candidates))
 
     return sum(answers)
 
 
-def main() -> None:
-    part_1 = calculate(2)
-    print(f"{part_1=}")
-    part_2 = calculate(12)
-    print(f"{part_2=}")
-
-    # submit(calculate(2), part="a")
-    # submit(calculate(12), part="b")
+def part_a(data: str) -> int:
+    return calculate(data, 2)
 
 
-if __name__ == "__main__":
-    main()
+def part_b(data: str) -> int:
+    return calculate(data, 12)

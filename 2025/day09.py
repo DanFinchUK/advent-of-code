@@ -2,7 +2,7 @@ import itertools
 from operator import itemgetter
 from pprint import pprint
 from typing import cast
-from aocd import data, submit
+from aocd.examples import Example
 
 from utils.grid import (
     FloodFill,
@@ -17,7 +17,9 @@ from utils.grid import (
 )
 from utils.polygon import Polygon
 
-test_data = """
+EXAMPLES = [
+    Example(
+        input_data="""
 7,1
 11,1
 11,7
@@ -26,19 +28,22 @@ test_data = """
 2,5
 2,3
 7,3
-""".strip()
+""".strip(),
+        answer_a="50",
+        answer_b="24",
+    )
+]
 
-TESTING = False
-if TESTING:
-    data = test_data
 
-
-def part_1() -> None:
-    positions: list[Position] = [
-        cast(Position, tuple(map(int, p)))
+def parse_positions(data: str) -> list[Position]:
+    return [
+        cast(Position, tuple(map(int, row.split(","))))
         for row in data.splitlines()
-        if (p := row.split(","))
     ]
+
+
+def part_a(data: str) -> int:
+    positions = parse_positions(data)
     combos = itertools.combinations(positions, 2)
 
     result = max(
@@ -49,19 +54,13 @@ def part_1() -> None:
         ]
     )
 
-    print(f"{result=}")
-    if not TESTING:
-        submit(result, part="a")
+    return result
 
 
-def part_2() -> None:
+def part_b(data: str) -> int:
     result = 0
 
-    positions: list[Position] = [
-        cast(Position, tuple(map(int, p)))
-        for row in data.splitlines()
-        if (p := row.split(","))
-    ]
+    positions = parse_positions(data)
     # To help the border be completed later, duplicate the first co-ordinate
     positions.append(positions[0])
 
@@ -141,11 +140,4 @@ def part_2() -> None:
             result = size
             break
 
-    print(f"{result=}")
-    if not TESTING:
-        submit(result, part="b")
-
-
-if __name__ == "__main__":
-    # part_1()
-    part_2()
+    return result

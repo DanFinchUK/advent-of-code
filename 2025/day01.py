@@ -1,5 +1,4 @@
 import operator
-from aocd import data, submit
 
 directions = {
     "L": operator.sub,
@@ -7,7 +6,7 @@ directions = {
 }
 
 
-def main():
+def count_zeroes(data: str) -> tuple[int, int]:
     position = 50
     p1_count = 0
     p2_count = 0
@@ -25,9 +24,12 @@ def main():
         if position % 100 == 0:
             p1_count += 1
 
-    submit(p1_count, part="a")
-    submit(p2_count, part="b")
+    return p1_count, p2_count
 
 
-if __name__ == "__main__":
-    main()
+def part_a(data: str) -> int:
+    return count_zeroes(data)[0]
+
+
+def part_b(data: str) -> int:
+    return count_zeroes(data)[1]

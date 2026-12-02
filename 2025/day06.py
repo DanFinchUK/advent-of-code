@@ -1,10 +1,5 @@
-from collections import defaultdict
 import functools
-import itertools
 import operator
-import re
-from aocd import data, submit
-
 
 operator_mapping = {
     "*": operator.mul,
@@ -12,16 +7,16 @@ operator_mapping = {
 }
 
 
-def part_1() -> None:
+def part_a(data: str) -> int:
     lines = data.splitlines()
     problems = []
     # Structure: [{ "values": [1, 2, 3], "operator": mul }, {...}]
 
-    for operator in lines[-1].split():
+    for symbol in lines[-1].split():
         problems.append(
             {
                 "values": [],
-                "operator": operator_mapping[operator],
+                "operator": operator_mapping[symbol],
             }
         )
 
@@ -29,21 +24,19 @@ def part_1() -> None:
         for i, v in enumerate(line.split()):
             problems[i]["values"].append(int(v))
 
-    result = sum(map(lambda p: functools.reduce(p["operator"], p["values"]), problems))
-    print(f"{result=}")
-    submit(result, part="a")
+    return sum(map(lambda p: functools.reduce(p["operator"], p["values"]), problems))
 
 
-def part_2() -> None:
+def part_b(data: str) -> int:
     lines = data.splitlines()
     problems = []
     # Structure: [{ "values": [1, 2, 3], "operator": mul }, {...}]
 
     current_problem = {"operator": None, "values": []}
     for column in range(len(lines[-1]) - 1, -1, -1):
-        operator = lines[-1][column].strip()
+        symbol = lines[-1][column].strip()
         current_problem["operator"] = operator_mapping.get(
-            operator,
+            symbol,
             current_problem["operator"],
         )
 
@@ -59,15 +52,4 @@ def part_2() -> None:
             # Reset the current problem back to default
             current_problem = {"operator": None, "values": []}
 
-    result = sum(map(lambda p: functools.reduce(p["operator"], p["values"]), problems))
-    print(f"{result=}")
-    submit(result, part="b")
-
-
-def main() -> None:
-    part_1()
-    part_2()
-
-
-if __name__ == "__main__":
-    main()
+    return sum(map(lambda p: functools.reduce(p["operator"], p["values"]), problems))

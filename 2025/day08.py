@@ -3,47 +3,18 @@ import functools
 import itertools
 from operator import itemgetter
 import operator
-from pprint import pprint
-from typing import ItemsView, Literal, Sequence, cast
-from aocd import data, submit
+from typing import Literal, cast
+
+import aocd
 
 from utils.grid import Position3D, euclidean_distance
-
-test_data = """
-162,817,812
-57,618,57
-906,360,560
-592,479,940
-352,342,300
-466,668,158
-542,29,236
-431,825,988
-739,650,466
-52,470,668
-216,146,977
-819,987,18
-117,168,530
-805,96,715
-346,949,466
-970,615,88
-941,993,340
-862,61,35
-984,92,344
-425,690,689
-""".strip()
-
-TESTING = False
-if TESTING:
-    data = test_data
-    iteration_limit = 10
-else:
-    iteration_limit = 1000
 
 type PositionsWithDistance = tuple[Position3D, Position3D, float]
 
 
-def calculate(part: Literal["a"] | Literal["b"] = "a") -> None:
-    result = 0
+def calculate(data: str, part: Literal["a", "b"]) -> int:
+    # The example connects fewer pairs than the real input
+    iteration_limit = aocd.extra.get("n_pairs", 1000)
     positions: list[Position3D] = [
         cast(Position3D, tuple(map(int, p)))
         for row in data.splitlines()
@@ -100,48 +71,28 @@ def calculate(part: Literal["a"] | Literal["b"] = "a") -> None:
     count = 0
     while distances:
         count += 1
-        pqd = distances.pop(0)
-        p, q, d = pqd
+        p, q, _ = distances.pop(0)
         cp, cq = circuits[p], circuits[q]
-        cq_len = circuit_length(cq)
-        cp_len = circuit_length(cp)
 
-        print(
-            f"\nIteration {count}: Looking at {p=} (circuit={cp}, len={cp_len}) and {q=} (circuit={cq}, len={cq_len})"
-        )
-
-        if cp == cq:
-            print(f"=> BOTH in circuit {cp}, nothing to do")
-        else:
-
-            if cq_len > cp_len:
-                print(f"=> Q len > P len, moving all members of {cp=} into {cq}")
+        if cp != cq:
+            if circuit_length(cq) > circuit_length(cp):
                 change_circuit_for_all_members(cp, cq)
             else:
-                print(f"=> P len >= Q len, moving all members of {cq=} into {cp}")
                 change_circuit_for_all_members(cq, cp)
 
         # Do we have what we need to determine the answer?
         if part == "a" and count == iteration_limit:
-            result = size_of_top_circuits(3)
-            break
+            return size_of_top_circuits(3)
 
         if part == "b" and num_circuits() == 1:
-            result = p[0] * q[0]
-            print(f"P2 is complete with {p[0]} and {q[0]} giving {result=}")
-            break
+            return p[0] * q[0]
 
-    print(f"{result=}")
-    if not TESTING:
-        submit(result, part=part)
-
-    # submit(p2_result, part='b')
+    raise ValueError("puzzle never resolved")
 
 
-def main():
-    calculate("a")
-    calculate("b")
+def part_a(data: str) -> int:
+    return calculate(data, "a")
 
 
-if __name__ == "__main__":
-    main()
+def part_b(data: str) -> int:
+    return calculate(data, "b")

@@ -1,29 +1,4 @@
-import collections
-from functools import cache
-from aocd import data, submit
-
-
-xdata = """
-.......S.......
-...............
-.......^.......
-...............
-......^.^......
-...............
-.....^.^.^.....
-...............
-....^.^...^....
-...............
-...^.^...^.^...
-...............
-..^...^.....^..
-...............
-.^.^.^.^.^...^.
-...............
-""".strip()
-
-
-def part_1():
+def part_a(data: str) -> int:
     rows = data.splitlines()
 
     current_row: set[int] = set()
@@ -31,12 +6,7 @@ def part_1():
 
     split_positions = set()
 
-    for row_index, row in enumerate(rows):
-        print(f"{row_index=}, {row=}")
-        if row_index + 1 == len(rows):
-            print(f"Reached the end, exiting")
-            continue
-
+    for row_index in range(len(rows) - 1):
         # For each of the rows in the input, determine what index should be used on the row below
         # If you look at the same column on row+1 and it's a `.`, then add it as normal.
         # If the value is instead a '^', then we need to add the indicies either side e.g. 4 becomes 3 and 5.
@@ -45,7 +15,6 @@ def part_1():
         for column_index in current_row:
             # Get the same index from the next row
             value = rows[row_index + 1][column_index]
-            print(f"=> {column_index} on next row: {value}")
             if value == ".":
                 next_row.add(column_index)
             elif value == "^":
@@ -55,12 +24,10 @@ def part_1():
                 # Track that the split has occurred
                 split_positions.add((row_index + 1, column_index))
 
-    p1_result = len(split_positions)
-    print(f"{p1_result=}")
-    submit(p1_result, part="a")
+    return len(split_positions)
 
 
-def part_2():
+def part_b(data: str) -> int:
     rows = data.splitlines()
     counts = [0] * len(rows[0])
 
@@ -73,15 +40,4 @@ def part_2():
                 counts[index + 1] += counts[index]
                 counts[index] = 0
 
-    p2_result = sum(counts)
-    print(f"{p2_result=}")
-    submit(p2_result, part="b")
-
-
-def main() -> None:
-    part_1()
-    part_2()
-
-
-if __name__ == "__main__":
-    main()
+    return sum(counts)

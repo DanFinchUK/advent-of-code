@@ -1,48 +1,4 @@
-from aocd import data, submit
-
-test_data = """
-0:
-###
-##.
-##.
-
-1:
-###
-##.
-.##
-
-2:
-.##
-###
-##.
-
-3:
-##.
-###
-##.
-
-4:
-###
-#..
-###
-
-5:
-###
-.#.
-###
-
-4x4: 0 0 0 0 2 0
-12x5: 1 0 1 0 2 2
-12x5: 1 0 1 0 3 2
-""".strip()
-
-TESTING = False
-
-
-def main() -> None:
-    p1_result = 0
-    p2_result = 0
-
+def part_a(data: str) -> int:
     *shape_data, region_data = data.split("\n\n")
 
     shapes = [shape.count("#") for shape in shape_data]
@@ -65,12 +21,9 @@ def main() -> None:
         if shape_space_consumption < area:
             valid_regions += 1
 
-    p1_result = valid_regions
-
-    if not TESTING:
-        submit(p1_result, part="a")
-    # submit(p2_result, part='b')
+    return valid_regions
 
 
-if __name__ == "__main__":
-    main()
+def part_b(data: str) -> None:
+    # Day 12 has no second puzzle.
+    return None

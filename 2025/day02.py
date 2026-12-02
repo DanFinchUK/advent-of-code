@@ -1,25 +1,27 @@
 import re
-from aocd import data, submit
 
 
-def main():
-    p1_result = 0
-    p2_result = 0
+def parse_ranges(data: str) -> list[range]:
+    ranges = []
+    for r in data.split(","):
+        start, end = map(int, r.split("-"))
+        ranges.append(range(start, end + 1))  # Ranges in the puzzle are inclusive
+    return ranges
 
-    ranges = data.split(",")
-    ranges = [range(*map(int, r.split("-"))) for r in ranges]
-    for values in ranges:
+
+def part_a(data: str) -> int:
+    result = 0
+    for values in parse_ranges(data):
         for value in values:
             if re.fullmatch(r"\b(\d+)\1\b", str(value)):
-                p1_result += value
+                result += value
+    return result
 
+
+def part_b(data: str) -> int:
+    result = 0
+    for values in parse_ranges(data):
+        for value in values:
             if re.fullmatch(r"\b(\d+)\1+\b", str(value)):
-                p2_result += value
-
-    submit(p1_result, part="a")
-    submit(p2_result, part="b")
-    return p1_result
-
-
-if __name__ == "__main__":
-    main()
+                result += value
+    return result
