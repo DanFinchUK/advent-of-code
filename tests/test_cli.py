@@ -157,9 +157,13 @@ def test_older_events_still_have_25_days(env):
 
 def test_test_flag_checks_parser_before_examples(env, monkeypatch):
     order = []
-    monkeypatch.setattr(cli, "update_parser", lambda today, stamp: order.append("update"))
+    monkeypatch.setattr(
+        cli, "update_parser", lambda today, stamp: order.append("update")
+    )
     original = cli.Puzzle
-    monkeypatch.setattr(cli, "Puzzle", lambda y, d: order.append("examples") or original(y, d))
+    monkeypatch.setattr(
+        cli, "Puzzle", lambda y, d: order.append("examples") or original(y, d)
+    )
     write_day(env.root, "def part_a(d): return 3\ndef part_b(d): return 6\n")
 
     cli.main(["--test"])

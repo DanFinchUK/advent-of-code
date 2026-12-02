@@ -27,7 +27,14 @@ class Polygon:
             total += self.corners[i][0] * self.corners[i + 1][1]
             total -= self.corners[i + 1][0] * self.corners[i][1]
             i += 1
-        return abs(total + self.corners[-1][0] * self.corners[0][1] - self.corners[-1][-1] * self.corners[0][0]) / 2
+        return (
+            abs(
+                total
+                + self.corners[-1][0] * self.corners[0][1]
+                - self.corners[-1][-1] * self.corners[0][0]
+            )
+            / 2
+        )
 
     def picks(self, area, perimeter) -> int:
         return int(area - perimeter / 2 + 1) + perimeter

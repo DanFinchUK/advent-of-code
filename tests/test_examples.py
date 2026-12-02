@@ -98,7 +98,9 @@ def test_report_summarises_an_unsolved_part_on_one_line(capsys):
 
 
 def test_report_says_when_a_part_has_no_examples(capsys):
-    report([ExampleResult(0, "a", "16", 16, None), ExampleResult(0, "b", None, None, None)])
+    report(
+        [ExampleResult(0, "a", "16", 16, None), ExampleResult(0, "b", None, None, None)]
+    )
 
     assert "part b: no examples yet\n" in capsys.readouterr().out
 
@@ -107,7 +109,9 @@ def test_part_is_not_run_on_example_without_its_answer():
     def part_a(data):
         raise AssertionError("part a ran on the part b example")
 
-    results = check_examples(solution(part_a, lambda data: 2), [Example("x", None, "2")])
+    results = check_examples(
+        solution(part_a, lambda data: 2), [Example("x", None, "2")]
+    )
 
     assert statuses(results) == [("a", "skip"), ("b", "pass")]
 

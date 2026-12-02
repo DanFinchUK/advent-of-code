@@ -5,6 +5,7 @@ class RangeGrid:
     """
     Allow borders of a grid to be defined as ranges
     """
+
     def __init__(self, columns, rows):
         self.columns = columns
         self.rows = rows

@@ -12,8 +12,7 @@ class Graph:
     def __init__(self, num_of_vertices):
         self.v = num_of_vertices
         self.edges = [
-            [-1 for i in range(num_of_vertices)]
-            for j in range(num_of_vertices)
+            [-1 for i in range(num_of_vertices)] for j in range(num_of_vertices)
         ]
         self.visited = []
 
@@ -34,6 +33,7 @@ class SparseGraph:
 
     Assumes hashes are not accessible, but dots are.
     """
+
     def __init__(self):
         self.edges = defaultdict(dict)
 
@@ -98,7 +98,7 @@ def cost_new_lt_old(new_value, old_value) -> bool:
 def dijkstra(graph, start_vertex, cost_fn: Callable = None):
     # print(f'Computing paths from {start_vertex}')
     graph = pickle.loads(pickle.dumps(graph))
-    D = {v: float('inf') for v in range(graph.v)}
+    D = {v: float("inf") for v in range(graph.v)}
     D[start_vertex] = 0
 
     if cost_fn is None:

@@ -47,7 +47,10 @@ def test_upgrades_lock_then_syncs_and_reports_new_version(tmp_path, capsys):
 
     update_parser(DEC_2, tmp_path / "stamp", run=uv.run, version=uv.version)
 
-    assert uv.commands == [["lock", "--upgrade-package", "aocd-example-parser"], ["sync"]]
+    assert uv.commands == [
+        ["lock", "--upgrade-package", "aocd-example-parser"],
+        ["sync"],
+    ]
     assert "2026.12.2 -> 2026.12.4" in capsys.readouterr().out
     assert (tmp_path / "stamp").read_text() == "2026-12-02"
 

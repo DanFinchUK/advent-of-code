@@ -18,7 +18,12 @@ def test_same_day_in_two_years_loads_separate_modules(tmp_path):
 
 
 def test_main_guard_does_not_run(tmp_path):
-    write(tmp_path, 2026, 1, "if __name__ == '__main__':\n    raise SystemExit('ran')\nOK = True\n")
+    write(
+        tmp_path,
+        2026,
+        1,
+        "if __name__ == '__main__':\n    raise SystemExit('ran')\nOK = True\n",
+    )
 
     assert load_solution(2026, 1, tmp_path).OK
 

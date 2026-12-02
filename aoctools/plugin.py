@@ -18,7 +18,9 @@ def parts(module: ModuleType) -> tuple[Part, Part]:
             lambda data: day_class(data).run_step_1(),
             lambda data: day_class(data).run_step_2(),
         )
-    raise AttributeError(f"{module.__file__} defines neither part_a/part_b nor a Day class")
+    raise AttributeError(
+        f"{module.__file__} defines neither part_a/part_b nor a Day class"
+    )
 
 
 def solve(year: int, day: int, data: str) -> tuple[object, object]:

@@ -6,7 +6,9 @@ from aoctools.loader import load_solution
 
 @pytest.fixture
 def root(tmp_path, monkeypatch):
-    monkeypatch.setattr(plugin, "load_solution", lambda y, d: load_solution(y, d, tmp_path))
+    monkeypatch.setattr(
+        plugin, "load_solution", lambda y, d: load_solution(y, d, tmp_path)
+    )
     return tmp_path
 
 
@@ -17,7 +19,10 @@ def write(root, body):
 
 
 def test_solve_calls_part_functions(root):
-    write(root, "def part_a(data): return len(data)\ndef part_b(data): return data.upper()\n")
+    write(
+        root,
+        "def part_a(data): return len(data)\ndef part_b(data): return data.upper()\n",
+    )
 
     assert plugin.solve(2026, 1, "abc") == (3, "ABC")
 

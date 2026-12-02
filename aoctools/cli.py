@@ -1,9 +1,9 @@
 """`uv run day`: create today's solution file, or run it.
 
-    uv run day              first time: create YYYY/dayNN.py; after: run and submit
-    uv run day --test       run against the puzzle's examples instead
-    uv run day --no-submit  run on real input without submitting
-    uv run day 5 -y 2025    another day or year
+uv run day              first time: create YYYY/dayNN.py; after: run and submit
+uv run day --test       run against the puzzle's examples instead
+uv run day --no-submit  run on real input without submitting
+uv run day 5 -y 2025    another day or year
 """
 
 import argparse
@@ -49,9 +49,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--test", action="store_true", help="run against the puzzle's examples"
     )
-    parser.add_argument(
-        "--no-submit", action="store_true", help="don't submit answers"
-    )
+    parser.add_argument("--no-submit", action="store_true", help="don't submit answers")
     args = parser.parse_args(argv)
 
     if args.year is None:
