@@ -62,25 +62,25 @@ def part_b(data: str) -> int:
     # We're limited to showing 4 digits, so our range is 0-9,999
     # and anything that would take us over 9,999 is irrelevant
     buttons = [button[1:-1] for button in data.split()]
-    work = [("0", button) for button in buttons]
+    work: list[tuple[int, str]] = [(0, button) for button in buttons]
 
     # Screen value and button press results seen
-    value_button_results: dict[tuple[str, str], int] = {}
-    value_results: set[int] = set()
+    value_results: set[int] = {0}
 
     while work:
         work_item = work.pop()
+        value, button = str(work_item[0]), work_item[1]
 
-        if work_item in value_button_results:
-            continue
-
-        result = press_button(*work_item)
+        result = press_button(value, button)
         if len(result) > 4:
             continue
 
-        value_button_results[work_item] = result
-        value_results.add(int(result))
+        result = int(result)
 
-        work.extend([(result, button) for button in buttons])
+        # If we haven't already done these, add them to the queue
+        if result not in value_results:
+            work.extend([(result, button) for button in buttons])
+
+        value_results.add(result)
 
     return sum(value_results)
