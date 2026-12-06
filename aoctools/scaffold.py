@@ -11,11 +11,11 @@ STUB = '''\
 # EXAMPLES = [Example(input_data="""...""", answer_a="...", answer_b="...")]
 
 
-def part_a(data: str):
+def part_a(data: str) -> int:
     return None
 
 
-def part_b(data: str):
+def part_b(data: str) -> int:
     return None
 '''
 

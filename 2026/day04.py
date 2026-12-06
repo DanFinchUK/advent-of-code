@@ -12,10 +12,10 @@ def determine_solution_length(data):
     )
 
 
-def part_a(data: str):
+def part_a(data: str) -> int:
     return sum(determine_solution_length(line) for line in data.splitlines())
 
 
-def part_b(data: str):
+def part_b(data: str) -> int:
     data = data.replace("\n", "")
     return determine_solution_length(data)

@@ -66,7 +66,7 @@ def deconstruct_data(data: str):
     return rows, valid_positions, max_x, max_y
 
 
-def part_a(data: str):
+def part_a(data: str) -> int:
     rows, valid_positions, max_x, _ = deconstruct_data(data)
 
     # For each position, assume it is the top-left of a square;
@@ -82,7 +82,7 @@ def part_a(data: str):
     return len(valid_squares)
 
 
-def part_b(data: str):
+def part_b(data: str) -> int:
     rows, valid_positions, max_x, max_y = deconstruct_data(data)
 
     # For each position, assume it is the top-left of a square;

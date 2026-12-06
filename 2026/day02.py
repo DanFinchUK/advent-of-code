@@ -12,9 +12,9 @@ def distance(curr, targ):
     return (waypoints.index(targ) - waypoints.index(curr) - 1) % len(waypoints) + 1
 
 
-def part_a(data: str):
+def part_a(data: str) -> int:
     return sum(distance(curr, targ) for curr, targ in itertools.pairwise("r" + data))
 
 
-def part_b(data: str):
+def part_b(data: str) -> int:
     return part_a("".join(sorted(data, key=lambda i: distance("r", i), reverse=True)))

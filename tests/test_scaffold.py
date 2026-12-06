@@ -8,7 +8,7 @@ def test_creates_stub_in_new_year_folder(tmp_path):
     path = create_day(2026, 2, tmp_path)
 
     assert path == tmp_path / "2026" / "day02.py"
-    assert "def part_a(data: str)" in path.read_text()
+    assert "def part_a(data: str) -> int:" in path.read_text()
 
 
 def test_stub_parts_return_none(tmp_path):
