@@ -7,19 +7,16 @@ import aocd
 from collections import defaultdict
 from functools import cached_property
 
-from utils.graphs import find_all_paths
 from utils.grid import manhattan_distance
 
 
 class BasicGraph:
     data: dict[int, list[int]]
     distances: dict[tuple[int, int], int]
-    coordinates: dict[int, tuple[int, int]]
 
     def __init__(self):
         self.data = defaultdict(list)
         self.distances = dict()
-        self.coordinates = dict()
 
     def load_data(self, data: str):
         for line in data.splitlines():
@@ -43,7 +40,7 @@ class BasicGraph:
     def internal(self):
         return [key for key, value in self.data.items() if len(value) == 4]
 
-    def shortest_path_between(self, start, end) -> int:
+    def distance(self, start, end) -> int:
         if (start, end) in self.distances:
             return self.distances[(start, end)]
 
@@ -64,13 +61,9 @@ class BasicGraph:
                 # Otherwise, record the progress and stick it in the queue
                 self.distances[pair] = len(path) + 1
                 queue.append(([*path, target], next_target))
-            # self.distances.setdefault((start, target), len(path))
 
         # For now, return the length. We may need the full path later
         return self.distances[(start, end)]
-
-    def set_coordinate(self, position, location):
-        self.coordinates[position] = location
 
 
 def part_a(data: str) -> int:
@@ -84,18 +77,14 @@ def part_a(data: str) -> int:
 
     # One internal square has the same distance to every corner
     for point in graph.internal:
-        distances = set(
-            [graph.shortest_path_between(corner, point) for corner in graph.corners]
-        )
+        distances = set([graph.distance(corner, point) for corner in graph.corners])
         if len(distances) == 1:
             return point
 
-    return None
+    raise Exception("No solution found")
 
 
 def part_b(data: str) -> str:
-    extra = aocd.extra
-
     x1 = aocd.extra.get("x1", 47)
     y1 = aocd.extra.get("y1", 30)
     p1 = (x1, y1)
@@ -130,9 +119,9 @@ def part_b(data: str) -> str:
     """
 
     # Prime the distances dictionary
-    d1 = graph.shortest_path_between(1, pk)
-    d2 = graph.shortest_path_between(2, pk)
-    d3 = graph.shortest_path_between(3, pk)
+    d1 = graph.distance(1, pk)
+    d2 = graph.distance(2, pk)
+    d3 = graph.distance(3, pk)
 
     # Now, use these distances to determine where the search area is
     area_1 = set(
