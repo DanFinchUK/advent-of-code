@@ -20,6 +20,7 @@ uv run day              # first run: creates YYYY/dayNN.py for today
 uv run day --test       # runs it against the puzzle's examples instead
 uv run day --no-submit  # runs on your input without submitting
 uv run day 5 -y 2025    # any other day or year
+uv run day -v           # whole tracebacks when a part fails
 ```
 
 In VS Code, Ctrl+Shift+B runs `day --test`. The other two runs are under
@@ -27,6 +28,10 @@ In VS Code, Ctrl+Shift+B runs `day --test`. The other two runs are under
 `--no-submit` configs that stop at breakpoints in the day file. aocd kills a
 real-input run after 60 seconds, so a long pause there ends the run; debug
 with `--test` when you can.
+
+When a part raises, a real run shows only a one-line summary of the error and
+`--test` shows the last three frames. Add `-v` to either to get the whole
+traceback.
 
 A day file defines `part_a(data)` and `part_b(data)`. Return `None` from a
 part you haven't solved yet and it's skipped, both in tests and when

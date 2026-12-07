@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -179,3 +180,22 @@ def test_real_run_does_not_check_parser(env, monkeypatch):
     cli.main([])
 
     assert calls == []
+
+
+@pytest.mark.parametrize("flag", ["-v", "--verbose"])
+def test_verbose_flag_turns_on_full_tracebacks(env, monkeypatch, flag):
+    monkeypatch.delenv("AOCTOOLS_VERBOSE", raising=False)
+    write_day(env.root, "def part_a(d): return 1\ndef part_b(d): return 2\n")
+
+    cli.main([flag, "--no-submit"])
+
+    assert os.environ.get("AOCTOOLS_VERBOSE") == "1"
+
+
+def test_tracebacks_stay_short_without_verbose(env, monkeypatch):
+    monkeypatch.delenv("AOCTOOLS_VERBOSE", raising=False)
+    write_day(env.root, "def part_a(d): return 1\ndef part_b(d): return 2\n")
+
+    cli.main(["--no-submit"])
+
+    assert "AOCTOOLS_VERBOSE" not in os.environ

@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from aocd.examples import Example
 
 from aoctools.examples import ExampleResult, check_examples, examples_for, report
@@ -158,3 +160,34 @@ def test_report_leaves_out_extra_when_there_is_none(capsys):
     )
 
     assert "extra" not in capsys.readouterr().out
+
+
+def deep_failure(data):
+    def outermost():
+        return middle()
+
+    def middle():
+        return innermost()
+
+    def innermost():
+        return {}["SHOVEL"]
+
+    return outermost()
+
+
+def test_error_keeps_only_the_last_few_frames(monkeypatch):
+    monkeypatch.delenv("AOCTOOLS_VERBOSE", raising=False)
+
+    [result, _] = check_examples(solution(deep_failure), [Example("abc", "3")])
+
+    assert "in innermost" in result.error
+    assert "in deep_failure" not in result.error
+
+
+def test_verbose_error_shows_every_frame(monkeypatch):
+    monkeypatch.setenv("AOCTOOLS_VERBOSE", "1")
+
+    [result, _] = check_examples(solution(deep_failure), [Example("abc", "3")])
+
+    assert "in deep_failure" in result.error
+    assert "in innermost" in result.error

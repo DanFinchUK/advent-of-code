@@ -4,6 +4,7 @@ uv run day              first time: create YYYY/dayNN.py; after: run and submit
 uv run day --test       run against the puzzle's examples instead
 uv run day --no-submit  run on real input without submitting
 uv run day 5 -y 2025    another day or year
+uv run day -v           show whole tracebacks when a part fails
 """
 
 import argparse
@@ -16,6 +17,7 @@ from aocd.models import _load_users as load_users
 from aocd.runner import run_for
 from aocd.utils import AOC_TZ
 
+from aoctools import verbose
 from aoctools.examples import check_examples, examples_for, report
 from aoctools.loader import load_solution
 from aoctools.parser_update import stamp_path, update_parser
@@ -50,6 +52,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--test", action="store_true", help="run against the puzzle's examples"
     )
     parser.add_argument("--no-submit", action="store_true", help="don't submit answers")
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="show the whole traceback when a part fails",
+    )
     args = parser.parse_args(argv)
 
     if args.year is None:
@@ -109,6 +117,8 @@ def run(year: int, day: int, submit: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.verbose:
+        verbose.turn_on()
     if not solution_path(args.year, args.day, REPO_ROOT).exists():
         return create(args.year, args.day)
     if args.test:

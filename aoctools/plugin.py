@@ -1,8 +1,11 @@
 """aocd runner plugin: lets `aoc` and `uv run day` call our solutions."""
 
+import sys
+import traceback
 from collections.abc import Callable
 from types import ModuleType
 
+from aoctools import verbose
 from aoctools.loader import load_solution
 
 Part = Callable[[str], object]
@@ -25,4 +28,12 @@ def parts(module: ModuleType) -> tuple[Part, Part]:
 
 def solve(year: int, day: int, data: str) -> tuple[object, object]:
     part_a, part_b = parts(load_solution(year, day))
-    return part_a(data), part_b(data)
+    try:
+        return part_a(data), part_b(data)
+    except Exception:
+        # aocd cuts errors down to one line, so print the whole traceback first.
+        if verbose.is_on():
+            # Start below aocd's progress line rather than on the end of it.
+            print(file=sys.stderr)
+            traceback.print_exc()
+        raise

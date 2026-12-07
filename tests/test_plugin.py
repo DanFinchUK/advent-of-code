@@ -50,3 +50,38 @@ def test_file_without_parts_is_an_error(root):
 
     with pytest.raises(AttributeError, match="part_a"):
         plugin.solve(2026, 1, "")
+
+
+def write_failing_day(root):
+    write(
+        root,
+        "def lookup(key): return {}[key]\n"
+        "def part_a(data): return lookup('SHOVEL')\n"
+        "def part_b(data): return None\n",
+    )
+
+
+def test_verbose_part_error_prints_full_traceback_and_still_raises(
+    root, capsys, monkeypatch
+):
+    monkeypatch.setenv("AOCTOOLS_VERBOSE", "1")
+    write_failing_day(root)
+
+    with pytest.raises(KeyError):
+        plugin.solve(2026, 1, "")
+
+    err = capsys.readouterr().err
+    assert "Traceback" in err
+    assert "in part_a" in err
+    assert "in lookup" in err
+    assert "KeyError: 'SHOVEL'" in err
+
+
+def test_part_error_prints_nothing_extra_without_verbose(root, capsys, monkeypatch):
+    monkeypatch.delenv("AOCTOOLS_VERBOSE", raising=False)
+    write_failing_day(root)
+
+    with pytest.raises(KeyError):
+        plugin.solve(2026, 1, "")
+
+    assert capsys.readouterr().err == ""

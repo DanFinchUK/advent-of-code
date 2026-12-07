@@ -9,6 +9,7 @@ from typing import Literal
 
 from aocd.examples import Example
 
+from aoctools import verbose
 from aoctools.plugin import parts
 
 Status = Literal["pass", "fail", "skip", "error"]
@@ -46,7 +47,8 @@ def run_part(part, example: Example) -> tuple[object, str | None]:
     try:
         return part(example.input_data), None
     except Exception:
-        return None, traceback.format_exc(limit=-3).rstrip()
+        limit = None if verbose.is_on() else -3
+        return None, traceback.format_exc(limit=limit).rstrip()
     finally:
         os.environ.pop("AOCD_EXTRA", None)
 
