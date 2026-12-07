@@ -46,8 +46,8 @@ first `--test` of each December day upgrades it. If that changes `uv.lock`,
 commit it with the day's solution.
 
 Some puzzles use a smaller setting for the example (10 steps instead of 1000,
-say). aocd passes that as `aocd.extra`, and `--test` prints it next to any
-example that has one. Read it inside the part function,
+say). aocd passes that as `aocd.extra`, and `--test` lists it at the top for
+any example that has one. Read it inside the part function,
 for example `aocd.extra.get("steps", 1000)`.
 
 Shared helpers live in `utils/` and import from anywhere:
