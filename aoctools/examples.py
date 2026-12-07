@@ -93,22 +93,18 @@ def report_part(name: str, results: list[ExampleResult]) -> None:
     elif all(result.status == "skip" for result in relevant):
         label = "example" if len(relevant) == 1 else "examples"
         print(f"part {name}: not solved yet ({label} {numbers})")
-        for result in relevant:
-            if result.extra:
-                print(
-                    f"  example {result.index + 1} aocd.extra: {describe_extra(result.extra)}"
-                )
     else:
         print(f"part {name}")
         for result in relevant:
-            line = f"  example {result.index + 1}: {describe(result)}"
-            if result.extra:
-                line += f"  aocd.extra: {describe_extra(result.extra)}"
-            print(line)
+            print(f"  example {result.index + 1}: {describe(result)}")
 
 
 def report(results: list[ExampleResult]) -> int:
     """Print results grouped by part; return how many failed or errored."""
+    # An example's extra values are the same for both parts, so list them once.
+    extras = {result.index: result.extra for result in results if result.extra}
+    for index, extra in extras.items():
+        print(f"example {index + 1} aocd.extra: {describe_extra(extra)}")
     for name in "ab":
         report_part(name, [result for result in results if result.part == name])
     return sum(result.status in ("fail", "error") for result in results)

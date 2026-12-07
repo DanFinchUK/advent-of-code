@@ -134,27 +134,22 @@ def test_results_carry_the_example_extra():
     assert result_a.extra == {"steps": 10}
 
 
-def test_report_shows_extra_next_to_a_run_example(capsys):
+def test_report_shows_each_examples_extra_once_before_the_parts(capsys):
+    extra = {"x1": 11, "pk": 7}
     report(
         [
-            ExampleResult(0, "a", "3", 3, None, {"x1": 11, "pk": 7}),
-            ExampleResult(0, "b", None, None, None, {"x1": 11, "pk": 7}),
-        ]
-    )
-
-    assert "  example 1: pass (3)  aocd.extra: x1=11, pk=7\n" in capsys.readouterr().out
-
-
-def test_report_shows_extra_for_an_unsolved_part(capsys):
-    report(
-        [
-            ExampleResult(0, "a", None, None, None, {"pk": 7}),
-            ExampleResult(0, "b", "12,22", None, None, {"pk": 7}),
+            ExampleResult(0, "a", "3", 3, None, extra),
+            ExampleResult(0, "b", "12,22", None, None, extra),
+            ExampleResult(1, "a", "4", 4, None, {"pk": 9}),
+            ExampleResult(1, "b", None, None, None, {"pk": 9}),
         ]
     )
 
     out = capsys.readouterr().out
-    assert "part b: not solved yet (example 1)\n  example 1 aocd.extra: pk=7\n" in out
+    assert out.startswith(
+        "example 1 aocd.extra: x1=11, pk=7\nexample 2 aocd.extra: pk=9\npart a\n"
+    )
+    assert out.count("aocd.extra") == 2
 
 
 def test_report_leaves_out_extra_when_there_is_none(capsys):
