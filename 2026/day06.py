@@ -99,10 +99,6 @@ def part_b(data: str) -> str:
     graph = BasicGraph()
     graph.load_data(data)
 
-    graph.set_coordinate(1, (x1, y1))
-    graph.set_coordinate(2, (x2, y2))
-    graph.set_coordinate(3, (x3, y3))
-
     # Determine the co-ordinate for `pk`.
     # Use triangulation?
 
