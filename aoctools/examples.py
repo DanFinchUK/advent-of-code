@@ -96,14 +96,14 @@ def report_part(name: str, results: list[ExampleResult]) -> None:
         for result in relevant:
             if result.extra:
                 print(
-                    f"  example {result.index + 1} extra: {describe_extra(result.extra)}"
+                    f"  example {result.index + 1} aocd.extra: {describe_extra(result.extra)}"
                 )
     else:
         print(f"part {name}")
         for result in relevant:
             line = f"  example {result.index + 1}: {describe(result)}"
             if result.extra:
-                line += f"  extra: {describe_extra(result.extra)}"
+                line += f"  aocd.extra: {describe_extra(result.extra)}"
             print(line)
 
 

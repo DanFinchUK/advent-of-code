@@ -142,7 +142,7 @@ def test_report_shows_extra_next_to_a_run_example(capsys):
         ]
     )
 
-    assert "  example 1: pass (3)  extra: x1=11, pk=7\n" in capsys.readouterr().out
+    assert "  example 1: pass (3)  aocd.extra: x1=11, pk=7\n" in capsys.readouterr().out
 
 
 def test_report_shows_extra_for_an_unsolved_part(capsys):
@@ -154,7 +154,7 @@ def test_report_shows_extra_for_an_unsolved_part(capsys):
     )
 
     out = capsys.readouterr().out
-    assert "part b: not solved yet (example 1)\n  example 1 extra: pk=7\n" in out
+    assert "part b: not solved yet (example 1)\n  example 1 aocd.extra: pk=7\n" in out
 
 
 def test_report_leaves_out_extra_when_there_is_none(capsys):
