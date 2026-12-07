@@ -1,4 +1,5 @@
 import enum
+from collections.abc import Iterator
 import itertools
 import math
 from collections import defaultdict, deque
@@ -169,6 +170,20 @@ def manhattan_distance(point_a, point_b):
     # Calculate the manhattan distance
     [ax, ay], [bx, by] = point_a, point_b
     return abs(ax - bx) + abs(ay - by)
+
+
+def ring(centre: Position, distance: int) -> Iterator[Position]:
+    """Every grid point exactly `distance` Manhattan steps from `centre`.
+
+    The points form a diamond: 4 * distance of them, or just the centre for 0.
+    """
+    cx, cy = centre
+    for dx in range(-distance, distance + 1):
+        dy = distance - abs(dx)
+        yield cx + dx, cy + dy
+        if dy:
+            # At the left and right tips dy is 0, so +dy and -dy are one point.
+            yield cx + dx, cy - dy
 
 
 P = TypeVar("P", Position, Position3D)
