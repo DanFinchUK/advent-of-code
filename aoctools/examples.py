@@ -3,7 +3,7 @@
 import json
 import os
 import traceback
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import ModuleType
 from typing import Literal
 
@@ -21,6 +21,7 @@ class ExampleResult:
     expected: str | None
     actual: object
     error: str | None
+    extra: dict = field(default_factory=dict)
 
     @property
     def status(self) -> Status:
@@ -60,7 +61,9 @@ def check_examples(module: ModuleType, examples: list[Example]) -> list[ExampleR
                 actual, error = None, None
             else:
                 actual, error = run_part(part, example)
-            results.append(ExampleResult(index, name, expected, actual, error))
+            results.append(
+                ExampleResult(index, name, expected, actual, error, example.extra or {})
+            )
     return results
 
 
@@ -76,6 +79,11 @@ def describe(result: ExampleResult) -> str:
             return "skip (returned None)"
 
 
+def describe_extra(extra: dict) -> str:
+    """The example's own parameters, which the part reads from aocd.extra."""
+    return ", ".join(f"{key}={value}" for key, value in extra.items())
+
+
 def report_part(name: str, results: list[ExampleResult]) -> None:
     # Only examples with an answer for this part test it.
     relevant = [result for result in results if result.expected is not None]
@@ -85,10 +93,18 @@ def report_part(name: str, results: list[ExampleResult]) -> None:
     elif all(result.status == "skip" for result in relevant):
         label = "example" if len(relevant) == 1 else "examples"
         print(f"part {name}: not solved yet ({label} {numbers})")
+        for result in relevant:
+            if result.extra:
+                print(
+                    f"  example {result.index + 1} extra: {describe_extra(result.extra)}"
+                )
     else:
         print(f"part {name}")
         for result in relevant:
-            print(f"  example {result.index + 1}: {describe(result)}")
+            line = f"  example {result.index + 1}: {describe(result)}"
+            if result.extra:
+                line += f"  extra: {describe_extra(result.extra)}"
+            print(line)
 
 
 def report(results: list[ExampleResult]) -> int:

@@ -124,3 +124,42 @@ def test_error_shows_where_in_the_day_file():
 
     assert "IndexError" in result.error
     assert "in broken" in result.error
+
+
+def test_results_carry_the_example_extra():
+    example = Example("abc", "3", extra={"steps": 10})
+
+    [result_a, _] = check_examples(solution(lambda data: 3), [example])
+
+    assert result_a.extra == {"steps": 10}
+
+
+def test_report_shows_extra_next_to_a_run_example(capsys):
+    report(
+        [
+            ExampleResult(0, "a", "3", 3, None, {"x1": 11, "pk": 7}),
+            ExampleResult(0, "b", None, None, None, {"x1": 11, "pk": 7}),
+        ]
+    )
+
+    assert "  example 1: pass (3)  extra: x1=11, pk=7\n" in capsys.readouterr().out
+
+
+def test_report_shows_extra_for_an_unsolved_part(capsys):
+    report(
+        [
+            ExampleResult(0, "a", None, None, None, {"pk": 7}),
+            ExampleResult(0, "b", "12,22", None, None, {"pk": 7}),
+        ]
+    )
+
+    out = capsys.readouterr().out
+    assert "part b: not solved yet (example 1)\n  example 1 extra: pk=7\n" in out
+
+
+def test_report_leaves_out_extra_when_there_is_none(capsys):
+    report(
+        [ExampleResult(0, "a", "3", 3, None), ExampleResult(0, "b", None, None, None)]
+    )
+
+    assert "extra" not in capsys.readouterr().out
