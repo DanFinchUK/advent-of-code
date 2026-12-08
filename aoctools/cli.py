@@ -98,7 +98,7 @@ def test(year: int, day: int) -> int:
     if not examples:
         print(
             "aocd found no examples for this puzzle. "
-            "Add an EXAMPLES list to the day file (see the comment at its top)."
+            "Add EXAMPLES or EXTRA_EXAMPLES to the day file (see the comment at its top)."
         )
         return 1
     return 1 if report(check_examples(module, examples)) else 0

@@ -7,8 +7,10 @@ from aoctools.paths import REPO_ROOT, solution_path
 STUB = '''\
 # from aocd.examples import Example
 #
-# Uncomment to override the examples aocd scrapes from the puzzle page:
+# Uncomment to replace the examples aocd scrapes from the puzzle page:
 # EXAMPLES = [Example(input_data="""...""", answer_a="...", answer_b="...")]
+# or to add your own after them:
+# EXTRA_EXAMPLES = [Example(input_data="""...""", answer_b="...")]
 
 
 def part_a(data: str) -> int:

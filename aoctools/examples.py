@@ -34,9 +34,11 @@ class ExampleResult:
 
 
 def examples_for(module: ModuleType, puzzle) -> list[Example]:
-    """The file's own EXAMPLES if it has them, otherwise what aocd scraped."""
+    """The file's own EXAMPLES if it has them, otherwise what aocd scraped,
+    followed by any EXTRA_EXAMPLES."""
     override = getattr(module, "EXAMPLES", None)
-    return list(override) if override is not None else puzzle.examples
+    examples = list(override) if override is not None else list(puzzle.examples)
+    return examples + list(getattr(module, "EXTRA_EXAMPLES", []))
 
 
 def run_part(part, example: Example) -> tuple[object, str | None]:

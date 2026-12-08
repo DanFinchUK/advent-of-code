@@ -53,6 +53,25 @@ def test_file_examples_override_scraped_ones():
     assert examples_for(solution(lambda d: 0), puzzle) == puzzle.examples
 
 
+def test_extra_examples_are_added_after_scraped_ones():
+    extra = [Example("mine", None, "1")]
+    puzzle = SimpleNamespace(examples=[Example("scraped", "2")])
+
+    module = solution(lambda d: 0, EXTRA_EXAMPLES=extra)
+
+    assert examples_for(module, puzzle) == puzzle.examples + extra
+
+
+def test_extra_examples_are_added_after_an_override():
+    override = [Example("fixed", "1")]
+    extra = [Example("mine", None, "2")]
+    puzzle = SimpleNamespace(examples=[Example("scraped", "3")])
+
+    module = solution(lambda d: 0, EXAMPLES=override, EXTRA_EXAMPLES=extra)
+
+    assert examples_for(module, puzzle) == override + extra
+
+
 def test_report_counts_failures_and_errors(capsys):
     results = [
         ExampleResult(0, "a", "3", 3, None),

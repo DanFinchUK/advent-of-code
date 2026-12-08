@@ -46,6 +46,10 @@ from aocd.examples import Example
 EXAMPLES = [Example(input_data="""...""", answer_a="3", answer_b="6")]
 ```
 
+To keep the scraped examples and add your own after them (a hand-made case
+for part b, say), use `EXTRA_EXAMPLES` instead. It also works alongside
+`EXAMPLES`.
+
 The parser behind this gets new releases every few days in December, so the
 first `--test` of each December day upgrades it. If that changes `uv.lock`,
 commit it with the day's solution.
