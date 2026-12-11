@@ -1,15 +1,12 @@
-from collections import Counter, defaultdict, namedtuple
-import collections
+from collections import defaultdict
 from collections.abc import Callable
 from functools import lru_cache
 import itertools
-import operator
-from pprint import pprint
-from typing import Literal, NamedTuple, NewType, TypeAlias, assert_never
+from typing import NamedTuple, NewType, assert_never
 
 from aocd.examples import Example
 
-from utils.grid import Position, compute_new_position
+from utils.grid import Position, compute_new_position, subtract
 
 # aocd's parser picked "SHOVEL" as the answer; the real one is below.
 EXTRA_EXAMPLES = [
@@ -32,29 +29,48 @@ A is +10,+20 from B
 A is at 100,200""",
         answer_b="95,175",
     ),
+    # From Reddit.
+    Example(
+        input_data="""A is at 0,0
+A is between SHOVEL and X
+SHOVEL is +10,+10 from X""",
+        answer_b="-5,-5",
+    ),
+    # From Reddit, with D renamed to X: X is fixed even though B, C, E and F
+    # never are.
+    Example(
+        input_data="""A is at 0,0
+A is between B and F
+C is +1,+1 from B
+X is between C and E
+E is +1,+1 from F""",
+        answer_b="1,1",
+    ),
 ]
 
 
 # A PureLocation is how it appears in the input data "A", "SHOVEL", etc.
-# May share co-ordinates with other PureLocations
-PureLocation = str
-AliasedLocation = str
-Equalities = dict[PureLocation, PureLocation]  # Unknown for now
+# May share co-ordinates with other PureLocations``
+Name = str
+Identifier = NewType("Identifier", str)
+Delta = tuple[int, int]
+Anchored = tuple[Identifier, Delta]
+Equalities = dict[Name, Anchored]  # Unknown for now
 
 
 class DirectedGraph:
     # For each item, what does it need to know the value of
     # So for A + B = C, C requires A and B
-    requires: dict[str, list[PureLocation]]
+    requires: dict[str, list[Name]]
     # and the reverse, what needs this?
     # So for A + B = C, A and B are both required by C
-    required_by: dict[PureLocation, list[PureLocation]]
+    required_by: dict[Name, list[Name]]
 
     def __init__(self):
         self.requires = defaultdict(list)
         self.required_by = defaultdict(list)
 
-    def add_dependency(self, dependent: PureLocation, dependency: PureLocation):
+    def add_dependency(self, dependent: Name, dependency: Name):
         """If A needs to know the value of B before it can be computed, then `add_dependency(A, B)`"""
         self.requires[dependent].append(dependency)
         self.required_by[dependency].append(dependent)
@@ -63,24 +79,24 @@ class DirectedGraph:
 class AtStatement(NamedTuple):
     """A statement wth no dependencies"""
 
-    location: PureLocation
+    location: Name
     value: Position
 
 
 class FromStatement(NamedTuple):
     """A statement with a single dependency"""
 
-    location: PureLocation
-    source: str
-    delta: Position
+    location: Name
+    source: Name
+    delta: Delta
 
 
 class BetweenStatement(NamedTuple):
     """A statement with 2 dependencies"""
 
-    location: PureLocation
-    left: str
-    right: str
+    location: Name
+    left: Name
+    right: Name
 
 
 Statement = AtStatement | FromStatement | BetweenStatement
@@ -109,11 +125,7 @@ def parse_line(line: str) -> Statement:
 def make_locator(data: str) -> Callable[[str], tuple[int, int]]:
     @lru_cache
     def determine_location(location: str) -> tuple[int, int]:
-        try:
-            val = instructions[location]
-        except KeyError:
-            print(f"No known instruction for {location=}")
-            return None
+        val = instructions[location]
 
         if val.startswith("between"):
             left, right = val[8:].split(" and ")
@@ -165,92 +177,98 @@ def evaluate_equalities(
       -> As a consequence, anything else that had an identifier of C also needs to change to A
     B and E are found to be equal, only B has an identifier, so they use that (A).
     C and F are found to be equal, only C has an identifier, so they use that (C).
+
+    If G is known to be F + (1, 1), then the equality entry becomes `{G: (F, (1, 1)}`
     """
     equalities: Equalities = dict(existing_equalities)
 
-    def add_equality(left: PureLocation, right: PureLocation):
-        existing_left = equalities.get(left)
-        existing_right = equalities.get(right)
+    def add_equality(left: Name, right: Name, delta: Delta) -> None:
+        # left is right + delta
+        # Example: If B is A + (1, 1)
+        #          then `add_equality(B, A, (1, 1))`
 
-        losing_identifier: PureLocation | None = None
+        losing_identifier = losing_delta = None
+        pair = anchored_location(equalities, left), anchored_location(equalities, right)
+        match pair:
+            case (left_id, left_delta), (right_id, right_delta) if left_id == right_id:
 
-        if existing_left and existing_right:
-            identifier = min(existing_left, existing_right)
-            losing_identifier = max(existing_left, existing_right)
-        elif existing_left and not existing_right:
-            identifier = existing_left
-        elif existing_right and not existing_left:
-            identifier = existing_right
-        else:
-            identifier = min(left, right)
+                # Nothing to do here, they both have identities already.
+                # Just a sanity check - does `delta` match what they already have?
+                print(f"{delta=}, {left_delta=}, {right_delta=}")
+                assert left_delta == delta
+                assert right_delta == delta
 
-        equalities[left] = identifier
-        equalities[right] = identifier
-
-        if losing_identifier:
-            for key, value in equalities.items():
-                if value == losing_identifier:
-                    equalities[key] = value
-
-    for statement_1, statement_2 in itertools.combinations(statements, 2):
-        match statement_1, statement_2:
-            case AtStatement(), AtStatement():
-                pass
-
-            case AtStatement(), BetweenStatement():
-                pass
-
-            case AtStatement(), FromStatement():
-                pass
-
-            case FromStatement(), AtStatement():
-                pass
-
-            case FromStatement(location_1, source_1, delta_1), FromStatement(
-                location_2, source_2, delta_2
-            ):
-                """
-                Same subject, same delta: "A is +1,+0 from P" and "A is +1,+0 from Q"
-                    -> P = Q
-                Different subjects, same delta: "A is +1,+0 from P" and "B is +1,+0 from Q"
-                    -> P != Q
-                Different subjects, same source and same delta: "A is +1,+0 from P" and "B is +1,+0 from P"
-                    -> A = B
-                """
-                if location_1 == location_2 and delta_1 == delta_2:
-                    add_equality(source_1, source_2)
-
-                if source_1 == source_2 and delta_1 == delta_2:
-                    add_equality(location_1, location_2)
-
-            case FromStatement(), BetweenStatement():
-                pass
-
-            case BetweenStatement(), AtStatement():
-                pass
-
-            case BetweenStatement(_, left_1, right_1), BetweenStatement(
-                _, left_2, right_2
-            ):
-                if left_1 == left_2:
-                    # Equal rights! Justice for all!
-                    add_equality(right_1, right_2)
-
-                if right_1 == right_2:
-                    add_equality(left_1, left_2)
-
-                if left_1 == right_2:
-                    add_equality(left_2, right_1)
-
-                if right_1 == left_2:
-                    add_equality(left_1, right_2)
-
-            case BetweenStatement(), FromStatement():
-                pass
+            case (left_id, left_delta), (right_id, right_delta):
+                # Group 1: identifier A, and B = A + (2, 0)
+                # Group 2: identifier C, and D = C + (0, 3)
+                # New fact: B = D + (1, 1)
+                losing_identifier = right_id
+                losing_delta = subtract(left_delta, delta, right_delta)
 
             case _:
-                assert_never((statement_1, statement_2))
-        pass
+                assert_never(pair)
+
+        if losing_identifier and losing_delta is not None:
+            equalities[losing_identifier] = losing_delta
+
+            for key, (curr_id, curr_delta) in equalities.items():
+                # All of these keys need the losing identifier's delta added
+                if curr_id == losing_identifier:
+                    equalities[key] = left_id, subtract(curr_delta, losing_delta)
+
+    for (left, *others) in statements_by_detail(statements):
+        for right in others:
+            left_id, left_delta = anchored_location(equalities, left)
+            right_id, right_delta = anchored_location(equalities, right)
+
+            print(left_id, left_delta, right_id, right_delta)
+
+            return equalities
+            add_equality(left, right)
+
+    for location_statements in statements_by_location(statements).values():
+        for statement_1, statement_2 in itertools.combinations(location_statements, 2):
+            match statement_1, statement_2:
+                case FromStatement(_, source_1, delta_1), FromStatement(
+                    _, source_2, delta_2
+                ):
+                    # Same subject, same delta: "A is +1,+0 from P" and "A is +1,+0 from Q"
+                    #     -> P = Q
+                    # Different subjects, same delta: "A is +1,+0 from P" and "B is +1,+0 from Q"
+                    #     -> P != Q
+                    # Different subjects, same source and same delta: "A is +1,+0 from P" and "B is +1,+0 from P"
+                    #     -> A = B
+
+                    # In this block, `location` will be the same for both statements
+                    # So if the deltas match, the sources are aliases
+                    if delta_1 == delta_2:
+                        add_equality(source_1, source_2)
+
+                case BetweenStatement(_, left_1, right_1), BetweenStatement(
+                    _, left_2, right_2
+                ):
+                    # (A is between X and Y) and (A is between Y and Z) mean X and Z are equal (because 'between' is half-way)
+                    # Source in this block will always match, so it's ignored.
+                    left_1 = anchored_location(equalities, left_1)
+                    left_2 = anchored_location(equalities, left_2)
+                    right_1 = anchored_location(equalities, right_1)
+                    right_2 = anchored_location(equalities, right_2)
+
+                    if left_1 == left_2:
+                        # Equal rights! Justice for all!
+                        add_equality(right_1, right_2)
+
+                    if right_1 == right_2:
+                        add_equality(left_1, left_2)
+
+                    if left_1 == right_2:
+                        add_equality(left_2, right_1)
+
+                    if right_1 == left_2:
+                        add_equality(left_1, right_2)
+
+                case _:
+                    pass
 
     return equalities
 
@@ -259,228 +277,91 @@ def unresolved_statements(statements: Statements) -> Statements: ...
 
 
 # Group statements by their Location to get all statements for a given location
-def statements_by_location(
-    statements: Statements,
-) -> dict[str, Statements]: ...  # itertools.group_by?
+def statements_by_location(statements: Statements) -> dict[str, Statements]:
+    result: defaultdict[str, Statements] = defaultdict(list)
+    for statement in statements:
+        result[statement.location].append(statement)
+    return result
 
 
 # Group Between and From statements by their values, to get duplicates
-def statements_by_detail(
-    statements: Statements,
-) -> dict[tuple[str, str | Position], list[str]]: ...
+def statements_by_detail(statements: Statements) -> list[list[Name]]:
+    result: defaultdict[frozenset[Name] | tuple[Name, Delta], list[Name]] = defaultdict(
+        list
+    )
+    for statement in statements:
+        match statement:
+            case BetweenStatement(location, left, right):
+                result[frozenset((left, right))].append(location)
+            case FromStatement(location, source, delta):
+                result[(source, delta)].append(location)
+            case AtStatement():
+                pass
+
+    return list(result.values())
 
 
-def location_identifier(
-    equalities: Equalities, location: PureLocation
-) -> AliasedLocation:
-    return equalities.get(location, location)
+def anchored_location(equalities: Equalities, location: Name) -> Anchored:
+    default: Anchored = (Identifier(location), (0, 0))
+    return equalities.get(location, default)
 
 
 def part_b(data: str) -> str:
-    graph = DirectedGraph()
     statements: list[Statement] = parse_statements(data)
     equalities = evaluate_equalities(statements, dict())
-    locations: dict[AliasedLocation, Position] = dict()
+    location_coords: dict[Identifier, Position] = dict()
 
-    queue: collections.deque[Statement] = collections.deque(
-        [statement for statement in statements if isinstance(statement, AtStatement)]
-    )
+    def set_location_coords(location: Name, value: Position):
+        identifier, _ = anchored_location(equalities, location)
 
-    while queue:
-        statement = queue.popleft()
-        identifier = location_identifier(equalities, statement.location)
-
-        print(
-            statement,
-        )
-        return None
-
-    """
-    location_statements: defaultdict[str, list[Statement]] = defaultdict(list)
-    location_coords: dict[str, Position] = {}
-    unresolved_statements: set[Statement] = set()
-
-    # A couple of dicts to help figure out duplicates latere
-    # (left, right): [locations]
-    between_statements: defaultdict[tuple[str, str], list[str]] = defaultdict(list)
-    # (source, delta): [locations]
-    from_statements: defaultdict[tuple[str, Position], list[str]] = defaultdict(list)
-
-
-    
-
-
-    for line in data.splitlines():
-        statement = parse_line(line)
-        location_statements[statement.location].append(statement)
-        unresolved_statements.add(statement)
-
-        match statement:
-            case AtStatement():
-                # Statements which say "At X" are our starting points.
-                queue.append(statement.location)
-
-            case FromStatement(location, source, delta):
-                graph.add_dependency(location, source)
-
-                # (A is +3,+4 from X) and (B is +3,+4 from X) mean A and B are equal.
-                from_statements[(source, delta)].append(location)
-
-            case BetweenStatement(location, left, right):
-                graph.add_dependency(location, left)
-                graph.add_dependency(location, right)
-
-                # (A is between X and Y) and (B is between X and Y) mean A and B are equal.
-                between_statements[(left, right)].append(location)
-
-            case _:
-                assert_never(statement)
-
-    # Before continuing, determine if any locations are alias
-    # We can do this by looking at pairs of statements for any given location
-    # If two From statements have the same delta, the targets _must_ be equal
-    # If two Between statements declare the same lefts or rights, the other must be equal
-    aliases: defaultdict[str, set[str]] = defaultdict(set)
-
-    def add_alias(left: str, right: str):
-        existing_left_alias = aliases[left]
-        existing_right_alias = aliases[right]
-
-        aliases[left].add(right)
-        aliases[right].add(left)
-
-        # If there were existing aliases, then the new one becomes another alias for those as well
-        for left_alias in existing_left_alias:
-            if left_alias == right:
-                continue
-
-            aliases[left_alias].add(right)
-            aliases[right].add(left_alias)
-
-        for right_alias in existing_right_alias:
-            if right_alias == left:
-                continue
-
-            aliases[right_alias].add(left)
-            aliases[left].add(right_alias)
-
-    # First pass: which statements for the same location result in equivalences?
-    # (A is between X and Y) and (A is between Y and Z) mean X and Z are equal (because 'between' is half-way)
-    for location, statements in location_statements.items():
-        for s1, s2 in itertools.combinations(statements, 2):
-            match (s1, s2):
-                case FromStatement(_, source_1, delta_1), FromStatement(_, source_2, delta_2):
-                    if delta_1 == delta_2:
-                        add_alias(source_1, source_2)
-
-                case BetweenStatement(_, left_1, right_1), BetweenStatement(_, left_2, right_2):
-                    if left_1 == left_2:
-                        # Equal rights! Justice for all!
-                        add_alias(right_1, right_2)
-
-                    if right_1 == right_2:
-                        add_alias(left_1, left_2)
-
-                    if left_1 == right_2:
-                        add_alias(left_2, right_1)
-
-                    if right_1 == left_2:
-                        add_alias(left_1, right_2)                    
-
-                case _:
-                    pass
-
-    # Second pass: which statements for different locations result in equivalences?
-    # (A is between X and Y) and (B is between X and Y) mean A and B are equal.
-    # (A is +3,+4 from X) and (B is +3,+4 from X) mean A and B are equal.
-    for locations in [*between_statements.values(), *from_statements.values()]:
-        if len(locations) < 2:
-            continue
-
-        left = locations.pop(0)
-        for right in locations:
-            add_alias(left, right)
-
-    """
-
-    def set_location_coords(base_location: str, value: Position):
-        if location_coords.get(base_location):
+        if existing_coord := location_coords.get(identifier):
+            assert existing_coord == value
             return
 
-        # If this location is an alias of any other locations, handle them all together
-        locations: list[str] = [base_location, *aliases.get(base_location, set())]
+        location_coords[identifier] = value
 
-        for location in locations:
-            # Set the co-ords and enqueue any dependents
-            print(
-                f"{" Also setting alias" if base_location != location else "Setting location of"} {location=} to be {value=}"
-            )
-            location_coords[location] = value
-
-            # If anything depends on this value, add it to the queue to be checked.
-            # Note: for each dependency, should we check to see if all of its dependants are resolved?
-            queue.append(location)
-            for req_location in graph.required_by[location]:
-                queue.append(req_location)
-
-    known_coords = len(location_coords)
-    while queue:
-        # print(f"\n=== {queue=} ===\n")
-        location = queue.popleft()
-        statements = location_statements[location]
-
-        # print()
-        # print(f"Working on {location=}: {len(statements)} statement(s):\n {statements=}")
+    progress = True
+    while progress:
+        progress = False
 
         for statement in statements:
-            if statement not in unresolved_statements:
-                continue
-
             match statement:
                 case AtStatement(location, value):
                     set_location_coords(location, value)
-                    unresolved_statements.remove(statement)
 
                 case FromStatement(location, source, delta):
-                    if coords := location_coords.get(location):
-                        # X is (-1, -1) from Y
-                        # X is known, Y is unknown
-                        print(
-                            f"  We can set {source=} as a delta of {delta=} from {coords=}"
-                        )
-                        set_location_coords(
-                            source, compute_new_position(coords, delta, iterations=-1)
-                        )
-                        unresolved_statements.remove(statement)
+                    location = anchored_location(equalities, location)
+                    source = anchored_location(equalities, source)
 
-                    elif coords := location_coords.get(source):
-                        print(
-                            f"  We can set {location=} as a delta of {delta=} from {coords=}"
-                        )
-                        set_location_coords(
-                            location, compute_new_position(coords, delta)
-                        )
-                        unresolved_statements.remove(statement)
+                    coords = (
+                        location_coords.get(location),
+                        location_coords.get(source),
+                    )
 
-                    else:
+                    match coords:
+                        case ((x, y), None):
+                            # X is (-1, -1) from Y
+                            # X is known, Y is unknown
+                            set_location_coords(
+                                source,
+                                compute_new_position((x, y), delta, iterations=-1),
+                            )
+                            progress = True
 
-                        print(
-                            f"  Can't figure out either of {location=} or {source=} yet"
-                        )
-                        print(statement)
+                        case (None, (x, y)):
+                            set_location_coords(
+                                location, compute_new_position((x, y), delta)
+                            )
+                            progress = True
 
-                        print(
-                            {
-                                l: location_coords.get(l)
-                                for l in [location, *aliases.get(location, set())]
-                            },
-                            {
-                                l: location_coords.get(l)
-                                for l in [source, *aliases.get(source, set())]
-                            },
-                        )
+                        case _:
+                            pass
 
                 case BetweenStatement(location, left, right):
+                    location = anchored_location(equalities, location)
+                    left = anchored_location(equalities, left)
+                    right = anchored_location(equalities, right)
+
                     # If we have any two positions, we can figure out the other.
                     coords = (
                         location_coords.get(location),
@@ -501,7 +382,8 @@ def part_b(data: str) -> str:
                                     (locy * 2) - lefty,
                                 ),
                             )
-                            unresolved_statements.remove(statement)
+                            progress = True
+
                         case ((locx, locy), None, (rightx, righty)):
                             set_location_coords(
                                 left,
@@ -510,7 +392,8 @@ def part_b(data: str) -> str:
                                     (locy * 2) - righty,
                                 ),
                             )
-                            unresolved_statements.remove(statement)
+                            progress = True
+
                         case (None, (leftx, lefty), (rightx, righty)):
                             set_location_coords(
                                 location,
@@ -519,11 +402,12 @@ def part_b(data: str) -> str:
                                     (lefty + righty) // 2,
                                 ),
                             )
-                            unresolved_statements.remove(statement)
+                            progress = True
+
                         case ((locx, locy), (leftx, lefty), (rightx, righty)):
                             # We already know all of the co-ords for these, nothing to do
-                            unresolved_statements.remove(statement)
                             pass
+
                         case _:
                             # We may not know enough to do anything, that's fine
                             pass
@@ -531,12 +415,11 @@ def part_b(data: str) -> str:
                 case _:
                     assert_never(statement)
 
-        if len(queue) == 0 and len(location_coords) != known_coords:
-            # We're close to done, time to create a load more work!
-            queue.extend({statement.location for statement in unresolved_statements})
-            known_coords = len(location_coords)
+        stored_equalities = dict(equalities)
+        equalities = evaluate_equalities(statements, equalities)
 
-    # print(len(unresolved_statements))
+        if stored_equalities != equalities:
+            progress = True
 
-    xx, xy = location_coords["X"]
+    xx, xy = location_coords[Identifier("X")]
     return f"{xx},{xy}"

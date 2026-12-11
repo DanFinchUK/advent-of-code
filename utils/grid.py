@@ -131,6 +131,12 @@ def compute_new_position(
     return start_x + (diff_x * iterations), start_y + (diff_y * iterations)
 
 
+def subtract(start: Position, *others: Position) -> Position:
+    for diff in others:
+        start = compute_new_position(start, diff, iterations=-1)
+    return start
+
+
 def move(grid: dict[Position, T], start: Position, direction: Direction) -> Position:
     # Move a point by diff, wrapping if necessary.
     # Assume a square grid.
