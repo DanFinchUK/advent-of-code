@@ -57,11 +57,11 @@ dev = [
 
 [[package]]
 name = "aocd-example-parser"
-version = "2026.12.10"
+version = "2026.12.11"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/23/25/efe5f33ca7322e9a43d53058abe4874664254dd1006445254d64442e0a1c/aocd_example_parser-2026.12.10.tar.gz", hash = "sha256:ea7e821654f387501e088d36354d6742f480428fec225cf954f1e5aa1bad7f99", size = 15709, upload-time = "2026-12-10T05:17:49.738Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/7f/9141bf9d3aceaf33cf54a39eb2c82646d7a6287b41f03351c03704985875/aocd_example_parser-2026.12.11.tar.gz", hash = "sha256:9fac09257313a21bc6263deccaa27985436568f9a696fe05c127102ec51f4c8f", size = 15717, upload-time = "2026-12-11T05:15:44.515Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/34/35cc3bc5bd5ffc21b1bcfe10e22db8577065e06ca6a8af76e800e3069ef7/aocd_example_parser-2026.12.10-py3-none-any.whl", hash = "sha256:c0f3f29d601af6ca6d21153691ad3aaa7311b240c8467785cdcdb28a3e881ec9", size = 13554, upload-time = "2026-12-10T05:17:48.89Z" },
+    { url = "https://files.pythonhosted.org/packages/12/d8/93780f02035207adfec0d45f868a65f4d41ec25aa03cbe37792862b9a5ad/aocd_example_parser-2026.12.11-py3-none-any.whl", hash = "sha256:115d6b97261ae4fc4318fcc73f964916714c7c6c375e7d718f30732a0dd4a9d8", size = 13563, upload-time = "2026-12-11T05:15:43.503Z" },
 ]
 
 [[package]]
